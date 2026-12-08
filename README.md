@@ -1,95 +1,235 @@
-# NeuroHire AI
+# 🧠 NeuroHire AI
+### Evidence-Based Recruitment Intelligence & Technical Assessment Platform
 
-Evidence-based recruitment intelligence and technical interview preparation, built with Streamlit, LangGraph, Gemini, GitHub API and Pydantic.
+NeuroHire AI is an AI-powered candidate assessment platform that analyzes resumes against job descriptions, evaluates skill evidence, identifies competency gaps, and generates personalized technical interview questions and development recommendations.
 
-## What it does
+Built using **Python, Streamlit, LangGraph, LangChain, Google Gemini, Pydantic, and FastMCP**.
 
-- Extracts text from text-based PDF resumes.
-- Dynamically extracts candidate skills and evidence from the submitted resume.
-- Dynamically extracts role requirements and relative importance from the submitted job description.
-- Compares requirements against supplied evidence and classifies each as matched, partially evidenced or not evidenced.
-- Calculates a transparent weighted evidence-coverage score. This is not a hiring probability or a hire/reject recommendation.
-- Optionally inspects public GitHub profile and repository metadata.
-- Generates role-specific technical interview questions and development suggestions.
-- Produces a downloadable PDF report.
+---
 
-## Architecture
+## 🚀 Key Features
 
-`app.py` handles the Streamlit interface. `neurohire/graph.py` builds the LangGraph workflow: candidate analysis → job analysis → GitHub intelligence → evidence matching → deterministic score calculation → interview generation → development recommendations. Pydantic models validate structured model outputs. Resume parsing, GitHub access and PDF generation are isolated in separate service modules. `mcp_server.py` exposes the GitHub inspection service as a standalone MCP tool server.
+- **Resume Parsing:** Extracts text and candidate information from uploaded PDF resumes.
+- **Candidate Profiling:** Dynamically identifies technical skills, experience, projects, and supporting evidence.
+- **Job Description Analysis:** Extracts role-specific requirements, importance levels, and technical competencies.
+- **Evidence-Based Matching:** Classifies job requirements as matched, partially evidenced, or not evidenced.
+- **Weighted Evidence Scoring:** Calculates a transparent score based on requirement importance and evidence classification.
+- **GitHub Intelligence:** Optionally retrieves public GitHub profile and repository metadata.
+- **AI-Generated Interview Kit:** Generates role-specific technical questions, evaluation points, difficulty levels, and follow-up questions.
+- **Development Recommendations:** Identifies strengths, competency gaps, and suggested improvement areas.
+- **PDF Assessment Reports:** Generates downloadable candidate assessment reports.
 
-The Streamlit app calls the shared GitHub service directly; it does not claim to be an MCP client. Run the MCP server separately when connecting an MCP-compatible client.
+## 🏗️ System Architecture
 
-## Requirements
+```text
+              Resume PDF + Job Description
+                          |
+                          v
+                 Resume Parsing
+                          |
+                          v
+                 Candidate Analysis
+                          |
+                          v
+                  Job Analysis
+                          |
+                          v
+               GitHub Intelligence
+                          |
+                          v
+                Evidence Matching
+                          |
+                          v
+              Weighted Score Calculation
+                          |
+                          v
+                Interview Generation
+                          |
+                          v
+              Development Recommendations
+                          |
+                          v
+                 PDF Assessment Report
+```
+
+### Multi-Agent Workflow
+
+The assessment workflow is orchestrated using **LangGraph** and consists of specialized processing stages:
+
+1. Candidate Analysis Agent
+2. Job Analysis Agent
+3. GitHub Intelligence
+4. Evidence Matching Agent
+5. Deterministic Score Calculation
+6. Interview Generation Agent
+7. Development Recommendations Agent
+
+Pydantic schemas validate structured LLM outputs, while separate service modules handle resume parsing, GitHub API integration, and PDF generation.
+
+## 🛠️ Technology Stack
+
+| Category | Technologies |
+|---|---|
+| Programming Language | Python |
+| Frontend | Streamlit |
+| AI / LLM | Google Gemini |
+| Agent Orchestration | LangGraph |
+| LLM Framework | LangChain |
+| Data Validation | Pydantic |
+| Resume Processing | PyPDF |
+| Developer API Integration | GitHub API, PyGithub |
+| Agent Tool Integration | FastMCP |
+| PDF Generation | ReportLab |
+| Containerization | Docker |
+| Testing | Pytest |
+
+## 📁 Project Structure
+
+```text
+NeuroHire_AI/
+│
+├── neurohire/
+│   ├── __init__.py
+│   ├── config.py
+│   ├── errors.py
+│   ├── github_service.py
+│   ├── graph.py
+│   ├── report_generator.py
+│   ├── resume_parser.py
+│   └── schemas.py
+│
+├── tests/
+│   ├── test_resume_parser.py
+│   └── test_scoring.py
+│
+├── app.py
+├── mcp_server.py
+├── requirements.txt
+├── Dockerfile
+├── .dockerignore
+├── .gitignore
+├── .env.example
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### Prerequisites
 
 - Python 3.10 or newer
-- A Gemini API key
-- Optional GitHub personal access token for higher API rate limits
+- Google Gemini API key
+- Git (for cloning the repository)
 
-## Local setup (Windows PowerShell)
+### 1. Clone the repository
 
-```powershell
-py -3.11 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item .env.example .env
+```bash
+git clone https://github.com/Radhikajoshi12/NeuroHire_AI.git
+cd NeuroHire_AI
 ```
 
-Edit `.env` and set `GOOGLE_API_KEY`. Never commit `.env` or share API keys. Then run:
+### 2. Install dependencies
 
-```powershell
-streamlit run app.py
+```bash
+py -m pip install -r requirements.txt
 ```
 
-## Run tests
+### 3. Configure environment variables
 
-```powershell
-pytest -q
+Create a `.env` file in the project root using `.env.example` as a reference.
+
+```env
+GOOGLE_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash
+GITHUB_TOKEN=
+MAX_RESUME_CHARS=45000
+MAX_JOB_CHARS=25000
+GITHUB_REPO_LIMIT=8
 ```
 
-## Run the standalone MCP server
+Replace the placeholder with your actual Gemini API key.
 
-```powershell
-python mcp_server.py
+**Important:** Never upload `.env` or API keys to GitHub.
+
+### 4. Run the application
+
+```bash
+py -m streamlit run app.py
 ```
 
-The MCP server exposes `inspect_public_github_profile(username)`. The Streamlit app currently uses the same GitHub service module directly. This separation avoids pretending that an in-process Python import is MCP protocol communication.
+The application will open in your browser.
 
-## Deploy on Streamlit Community Cloud
+## 🐳 Docker Support
 
-1. Push this project to a private or public GitHub repository. Do not include `.env`.
-2. Create a Streamlit Community Cloud app and select this repository, branch and `app.py`.
-3. In the app's Secrets settings, add:
+NeuroHire AI includes a Dockerfile for containerized deployment.
 
-```toml
-GOOGLE_API_KEY = "your-real-key"
-GEMINI_MODEL = "gemini-2.5-flash"
-# Optional
-GITHUB_TOKEN = "your-github-token"
+Build the Docker image:
+
+```bash
+docker build -t neurohire-ai .
 ```
 
-4. Deploy and test with a synthetic resume and a sample job description before processing real candidate data.
+Run the container:
 
-The app reads local environment variables and falls back to Streamlit secrets in the hosted runtime.
+```bash
+docker run -p 7860:7860 --env-file .env neurohire-ai
+```
 
-## Important limitations and responsible use
+Open `http://localhost:7860` in your browser.
 
-- This version supports text-based PDFs; scanned resumes need OCR, which is not included.
-- Gemini free-tier availability, model access, rate limits and terms can change. Check the current Google AI pricing and data-use terms before production use.
-- Candidate documents are not saved in a database by this application. The current session and hosting platform may still process data in memory or logs; do not describe this as zero data retention.
-- Do not upload candidate data without a lawful basis and appropriate notice/consent. Minimize personal data and avoid sending unnecessary identifiers to an external model.
-- AI outputs can be incomplete or incorrect. Verify extracted evidence and all report content.
-- Missing evidence is not proof that a candidate lacks a skill. Use this tool as decision support only; never make an automated hiring decision from its score.
-- Public GitHub metadata does not prove that the candidate authored a repository or has a particular proficiency.
-- Before real recruitment use, conduct privacy, security, bias, accessibility and legal reviews appropriate to your jurisdiction.
+Docker must be installed on the machine performing these commands. Alternatively, a compatible hosting platform can build the image remotely from the Dockerfile.
 
-## Environment variables
+## 🧪 Testing
 
-| Variable | Required | Default | Purpose |
+Run the automated test suite using:
+
+```bash
+py -m pytest -q
+```
+
+## 🔌 Model Context Protocol (MCP)
+
+The project includes a standalone FastMCP server that exposes a GitHub inspection tool:
+
+`inspect_public_github_profile(username)`
+
+Run the MCP server separately:
+
+```bash
+py mcp_server.py
+```
+
+The Streamlit application currently uses the shared GitHub service directly. The MCP server is a separate integration endpoint for MCP-compatible clients.
+
+## 🔐 Environment Variables
+
+| Variable | Required | Default | Description |
 |---|---|---|---|
-| `GOOGLE_API_KEY` | Yes | — | Gemini authentication |
-| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model identifier |
+| `GOOGLE_API_KEY` | Yes | — | Gemini API authentication |
+| `GEMINI_MODEL` | No | `gemini-2.5-flash` | Gemini model selection |
 | `GITHUB_TOKEN` | No | — | Optional GitHub API authentication |
-| `MAX_RESUME_CHARS` | No | `45000` | Maximum resume text passed to the workflow |
-| `MAX_JOB_CHARS` | No | `25000` | Reserved job-description limit |
-| `GITHUB_REPO_LIMIT` | No | `8` | Maximum repositories inspected (capped at 20) |
+| `MAX_RESUME_CHARS` | No | `45000` | Maximum resume text length |
+| `MAX_JOB_CHARS` | No | `25000` | Maximum job description length |
+| `GITHUB_REPO_LIMIT` | No | `8` | Maximum public repositories inspected |
+
+## ⚖️ Responsible AI and Limitations
+
+- NeuroHire AI provides evidence-based assessment assistance, not automated hiring decisions.
+- Evidence coverage is not a hiring probability or a candidate suitability guarantee.
+- Missing resume evidence does not establish that a candidate lacks a particular skill.
+- AI-generated assessments and recommendations should be independently verified.
+- Public GitHub metadata does not establish repository authorship or technical proficiency.
+- The current resume parser supports text-based PDFs; scanned documents requiring OCR are not supported.
+- Candidate information should only be processed with appropriate authorization and consent.
+- External LLM services may process submitted resume and job description content. Review applicable privacy and data-use terms before using real candidate information.
+
+## 👩‍💻 Author
+
+**Radhika Joshi**
+
+Artificial Intelligence and Data Science Graduate
+
+GitHub: [@Radhikajoshi12](https://github.com/Radhikajoshi12)
+
+---
+
+*NeuroHire AI — Turning candidate information into structured, evidence-based technical assessments.*
